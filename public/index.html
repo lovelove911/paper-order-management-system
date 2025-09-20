@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论文订单管理系统</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="/static/libs/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="/static/libs/fontawesome/css/all.min.css" rel="stylesheet">
+
+    <!-- 现代UI静态资源 -->
+    <link href="/static/libs/animate/animate.min.css" rel="stylesheet">
+    <link href="/static/libs/tippy/tippy.css" rel="stylesheet">
+
+    <!-- 现代设计系统 -->
+    <link href="/static/css/modern-design-system.css" rel="stylesheet">
+    <!-- 现代化仪表盘样式 -->
+    <link href="/static/css/modern-dashboard.css" rel="stylesheet">
+
+    <!-- 性能优化：关键CSS内联，非关键CSS延迟加载 -->
+    <style>
+      body { opacity: 0; transition: opacity 0.3s ease-in-out; }
+      .performance-loading {
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        z-index: 9999; text-align: center;
+      }
+      .spinner-border { width: 3rem; height: 3rem; }
+      .page-loaded { opacity: 1 !important; }
+    </style>
+
+    <!-- 自定义样式 -->
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 现代化导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark modern-navbar animate__animated animate__fadeInDown">
+        <div class="container-fluid px-4">
+            <!-- 品牌Logo -->
+            <a class="navbar-brand" href="#dashboard" data-action="navigate-dashboard">
+                <div class="d-flex align-items-center">
+                    <div class="brand-icon me-2">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="brand-text">
+                        <div class="brand-title">论文订单管理</div>
+                        <div class="brand-subtitle">Order Management System</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 移动端导航切换按钮 -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-expanded="false" aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- 导航内容 -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- 主导航菜单 -->
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#dashboard" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            <span>仪表板</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#orders" data-section="orders">
+                            <i class="fas fa-list-alt me-2"></i>
+                            <span>订单管理</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#finance" data-section="finance">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <span>财务管理</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#expenses" data-section="expenses">
+                            <i class="fas fa-coins me-2"></i>
+                            <span>支出管理</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#files" data-section="files">
+                            <i class="fas fa-cloud-arrow-up me-2"></i>
+                            <span>文件管理</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- 右侧操作区域 -->
+                <div class="modern-navbar-actions">
+                    <!-- 主题切换 -->
+                    <div class="nav-item">
+                        <button class="btn-modern" data-action="toggle-theme" title="切换主题">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                    </div>
+
+                    <!-- 通知中心 -->
+                    <div class="nav-item">
+                        <button class="btn-notifications" data-action="show-notifications" title="通知中心">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                    </div>
+
+                    <!-- 系统管理下拉菜单 -->
+                    <div class="nav-item dropdown">
+                        <a class="system-menu" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="系统管理">
+                            <div class="user-avatar">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <span class="user-name">系统管理</span>
+                            <i class="fas fa-chevron-down ms-1"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header">
+                                <i class="fas fa-cog me-2"></i>系统功能
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" data-action="check-system-health">
+                                    <i class="fas fa-heartbeat me-2"></i>
+                                    <span>系统状态</span>
+                                    <span class="badge bg-success ms-auto">正常</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" data-action="show-system-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <span>系统信息</span>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="/api/v1" target="_blank">
+                                    <i class="fas fa-code me-2"></i>
+                                    <span>API文档</span>
+                                    <i class="fas fa-external-link-alt ms-auto"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" data-action="show-settings">
+                                    <i class="fas fa-cog me-2"></i>
+                                    <span>系统设置</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <div class="container-fluid mt-4">
+        <!-- 现代化仪表板 -->
+        <div id="dashboard-section" class="content-section modern-dashboard">
+            <!-- 仪表板头部 -->
+            <div class="dashboard-header animate__animated animate__fadeInDown">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="dashboard-title mb-2">
+                            <i class="fas fa-tachometer-alt me-3"></i>
+                            智能仪表盘
+                        </h1>
+                        <p class="dashboard-subtitle mb-0">
+                            订单管理系统概览 · 实时数据监控
+                        </p>
+                    </div>
+                    <div class="dashboard-actions">
+                        <button class="btn btn-modern btn-refresh" data-action="refresh-dashboard" title="刷新数据">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <div class="last-update" id="last-update-time">
+                            最后更新: <span class="time">--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心统计指标 -->
+            <div class="stats-overview animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="100">
+                <div class="row g-4">
+                    <div class="col-xxl-3 col-lg-6 col-md-6">
+                        <div class="modern-stats-card card-primary" data-aos="zoom-in" data-aos-delay="200">
+                            <div class="stats-card-inner">
+                                <div class="stats-content">
+                                    <div class="stats-icon-wrapper">
+                                        <div class="stats-icon">
+                                            <i class="fas fa-list-alt"></i>
+                                        </div>
+                                    </div>
+                                    <div class="stats-data">
+                                        <div class="stats-number" id="total-orders">0</div>
+                                        <div class="stats-label">总订单数</div>
+                                        <div class="stats-trend"><i class="fas fa-arrow-up"></i> +12.5%</div>
+                                    </div>
+                                </div>
+                                <div class="stats-chart" id="orders-mini-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xxl-3 col-lg-6 col-md-6">
+                        <div class="modern-stats-card card-success" data-aos="zoom-in" data-aos-delay="300">
+                            <div class="stats-card-inner">
+                                <div class="stats-content">
+                                    <div class="stats-icon-wrapper">
+                                        <div class="stats-icon">
+                                            <i class="fas fa-coins"></i>
+                                        </div>
+                                    </div>
+                                    <div class="stats-data">
+                                        <div class="stats-number" id="total-revenue">¥0</div>
+                                        <div class="stats-label">总收入</div>
+                                        <div class="stats-trend"><i class="fas fa-arrow-up"></i> +8.3%</div>
+                                    </div>
+                                </div>
+                                <div class="stats-chart" id="revenue-mini-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xxl-3 col-lg-6 col-md-6">
+                        <div class="modern-stats-card card-warning" data-aos="zoom-in" data-aos-delay="400">
+                            <div class="stats-card-inner">
+                                <div class="stats-content">
+                                    <div class="stats-icon-wrapper">
+                                        <div class="stats-icon">
+                                            <i class="fas fa-chart-line"></i>
+                                        </div>
+                                    </div>
+                                    <div class="stats-data">
+                                        <div class="stats-number" id="monthly-profit">¥0</div>
+                                        <div class="stats-label">本月利润</div>
+                                        <div class="stats-trend"><i class="fas fa-arrow-up"></i> +15.7%</div>
+                                    </div>
+                                </div>
+                                <div class="stats-chart" id="profit-mini-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xxl-3 col-lg-6 col-md-6">
+                        <div class="modern-stats-card card-info" data-aos="zoom-in" data-aos-delay="500">
+                            <div class="stats-card-inner">
+                                <div class="stats-content">
+                                    <div class="stats-icon-wrapper">
+                                        <div class="stats-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                    </div>
+                                    <div class="stats-data">
+                                        <div class="stats-number" id="pending-orders">0</div>
+                                        <div class="stats-label">待处理订单</div>
+                                        <div class="stats-trend urgent"><i class="fas fa-exclamation-triangle"></i> 需关注</div>
+                                    </div>
+                                </div>
+                                <div class="stats-chart" id="pending-mini-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据可视化和快速操作 -->
+            <div class="row g-4 mt-4" data-aos="fade-up" data-aos-delay="600">
+                <!-- 数据趋势图表 -->
+                <div class="col-xl-8">
+                    <div class="modern-card chart-card">
+                        <div class="card-header border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-chart-area me-2"></i>
+                                    订单趋势分析
+                                </h5>
+                                <div class="chart-controls">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary active" data-period="7">7天</button>
+                                        <button type="button" class="btn btn-outline-primary" data-period="30">30天</button>
+                                        <button type="button" class="btn btn-outline-primary" data-period="90">90天</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="dashboard-trend-chart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快速操作面板 -->
+                <div class="col-xl-4">
+                    <div class="modern-card quick-actions-card">
+                        <div class="card-header border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-rocket me-2"></i>
+                                快速操作
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions-grid">
+                                <button class="quick-action-btn primary" data-action="show-add-order-modal">
+                                    <div class="action-icon">
+                                        <i class="fas fa-plus"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <span class="action-title">新增订单</span>
+                                        <span class="action-desc">创建新的订单记录</span>
+                                    </div>
+                                </button>
+
+                                <button class="quick-action-btn success" data-action="show-upload-modal">
+                                    <div class="action-icon">
+                                        <i class="fas fa-file-import"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <span class="action-title">批量导入</span>
+                                        <span class="action-desc">批量导入订单数据</span>
+                                    </div>
+                                </button>
+
+                                <button class="quick-action-btn warning" data-action="navigate-finance">
+                                    <div class="action-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <span class="action-title">财务分析</span>
+                                        <span class="action-desc">查看财务统计分析</span>
+                                    </div>
+                                </button>
+
+                                <button class="quick-action-btn info" data-section="orders">
+                                    <div class="action-icon">
+                                        <i class="fas fa-list"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <span class="action-title">订单管理</span>
+                                        <span class="action-desc">查看和管理订单</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动流和重要信息 -->
+            <div class="row g-4 mt-4" data-aos="fade-up" data-aos-delay="700">
+                <!-- 最近活动 -->
+                <div class="col-lg-8">
+                    <div class="modern-card activity-card">
+                        <div class="card-header border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    最近订单动态
+                                </h5>
+                                <a href="#orders" class="btn btn-sm btn-outline-primary">
+                                    查看全部 <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="activity-list" id="recent-orders-modern">
+                                <div class="activity-loading">
+                                    <div class="loading-spinner"></div>
+                                    <span>加载最新订单数据...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 重要提醒和系统状态 -->
+                <div class="col-lg-4">
+                    <!-- 重要提醒 -->
+                    <div class="modern-card alerts-card mb-4">
+                        <div class="card-header border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bell me-2"></i>
+                                重要提醒
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alerts-list" id="urgent-alerts-modern">
+                                <div class="alert-loading">
+                                    <div class="loading-spinner"></div>
+                                    <span>检查重要提醒...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 系统状态 -->
+                    <div class="modern-card system-status-card">
+                        <div class="card-header border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-server me-2"></i>
+                                系统状态
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-metrics">
+                                <div class="metric-item">
+                                    <div class="metric-label">数据库</div>
+                                    <div class="metric-value">
+                                        <span class="status-indicator status-online"></span>
+                                        正常运行
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">API服务</div>
+                                    <div class="metric-value">
+                                        <span class="status-indicator status-online"></span>
+                                        响应正常
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">运行时间</div>
+                                    <div class="metric-value" id="system-uptime">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 其他部分的占位符 -->
+        <div id="orders-section" class="content-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-list-alt me-2"></i>订单管理</h2>
+                    <small class="text-muted">管理员可在此查看和维护全部订单记录。</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" id="orders-create-btn">
+                        <i class="fas fa-plus me-2"></i>新建订单
+                    </button>
+                    <button class="btn btn-success" id="orders-batch-parse-btn">
+                        <i class="fas fa-file-import me-2"></i>批量解析
+                    </button>
+                    <button class="btn btn-outline-secondary" id="orders-refresh-btn">
+                        <i class="fas fa-rotate-right me-2"></i>刷新
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mb-4" id="orders-filter-card">
+                <div class="card-body">
+                    <form class="row g-3 align-items-end" id="orders-filter-form">
+                        <div class="col-12 col-xl-3 col-lg-4">
+                            <label class="form-label">关键词</label>
+                            <input type="text" class="form-control" id="orders-filter-keyword" placeholder="订单号 / 标题">
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">订单状态</label>
+                            <select class="form-select" id="orders-filter-status">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">优先级</label>
+                            <select class="form-select" id="orders-filter-priority">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-3 col-lg-4">
+                            <label class="form-label">创建日期</label>
+                            <div class="input-group" id="orders-filter-date-range">
+                                <input type="text" class="form-control" placeholder="开始日期" id="orders-filter-start">
+                                <span class="input-group-text">至</span>
+                                <input type="text" class="form-control" placeholder="结束日期" id="orders-filter-end">
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-2 col-lg-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-2"></i>应用筛选
+                            </button>
+                        </div>
+                        <div class="col-12 col-xl-2 col-lg-3">
+                            <button type="button" class="btn btn-outline-secondary w-100" id="orders-filter-reset">
+                                <i class="fas fa-eraser me-2"></i>清除筛选
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4" id="orders-table-card">
+                <div class="card-body p-0">
+                    <div class="table-responsive" id="orders-table-wrapper">
+                        <table class="table table-hover mb-0 responsive-table" id="orders-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" data-sort="order_number">订单号 <i class="fas fa-sort ms-1"></i></th>
+                                    <th scope="col" data-sort="customer_wechat">微信号</th>
+                                    <th scope="col" data-sort="title">标题</th>
+                                    <th scope="col" data-sort="type">类型</th>
+                                    <th scope="col" data-sort="status">状态</th>
+                                    <th scope="col" data-sort="priority">优先级</th>
+                                    <th scope="col" data-sort="final_price">金额</th>
+                                    <th scope="col" data-sort="deadline">截止时间</th>
+                                    <th scope="col" class="text-end">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4 text-muted" id="orders-table-empty">
+                                        暂无数据，稍后将展示订单列表。
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center" id="orders-pagination-wrapper">
+                <div class="text-muted" id="orders-pagination-info">共 0 条记录</div>
+                <nav aria-label="订单分页" id="orders-pagination"></nav>
+            </div>
+        </div>
+
+
+        <div id="finance-section" class="content-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-chart-line me-2"></i>财务管理</h2>
+                    <small class="text-muted">监控收入、支出与利润趋势，支持时间维度切换。</small>
+                </div>
+                <div class="btn-group" role="group" id="finance-range-group">
+                    <button type="button" class="btn btn-outline-primary active" data-range="monthly">月度</button>
+                    <button type="button" class="btn btn-outline-primary" data-range="daily">每日</button>
+                    <button type="button" class="btn btn-outline-primary" data-range="yearly">年度</button>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4" id="finance-summary-row">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="text-muted text-uppercase mb-1">总收入</div>
+                                    <div class="h4 mb-0" id="finance-total-revenue">¥0.00</div>
+                                </div>
+                                <div class="avatar-sm bg-light rounded">
+                                    <i class="fas fa-arrow-trend-up text-primary"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="text-muted text-uppercase mb-1">总支出</div>
+                                    <div class="h4 mb-0" id="finance-total-expense">¥0.00</div>
+                                </div>
+                                <div class="avatar-sm bg-light rounded">
+                                    <i class="fas fa-arrow-trend-down text-danger"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="text-muted text-uppercase mb-1">净利润</div>
+                                    <div class="h4 mb-0" id="finance-total-profit">¥0.00</div>
+                                </div>
+                                <div class="avatar-sm bg-light rounded">
+                                    <i class="fas fa-sack-dollar text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="text-muted text-uppercase mb-1">利润率</div>
+                                    <div class="h4 mb-0" id="finance-profit-rate">0%</div>
+                                </div>
+                                <div class="avatar-sm bg-light rounded">
+                                    <i class="fas fa-percentage text-info"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-xl-8">
+                  <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                      <h6 class="mb-0">收入趋势</h6>
+                      <small class="text-muted" id="finance-revenue-caption">--</small>
+                    </div>
+                    <div class="card-body">
+                      <canvas id="finance-revenue-chart" height="280"></canvas>
+                      <div class="text-muted text-center" id="finance-revenue-empty">暂无数据</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-4">
+                  <div class="card h-100">
+                    <div class="card-header">
+                      <h6 class="mb-0">订单状态分布</h6>
+                    </div>
+                    <div class="card-body">
+                      <canvas id="finance-status-chart" height="220"></canvas>
+                      <div class="text-muted text-center" id="finance-status-empty">暂无数据</div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">支出趋势</h6>
+                <small class="text-muted" id="finance-expense-caption">--</small>
+              </div>
+              <div class="card-body">
+                <canvas id="finance-expense-chart" height="220"></canvas>
+                <div class="text-muted text-center" id="finance-expense-empty">暂无数据</div>
+              </div>
+            </div>
+        </div>
+
+        <div id="expenses-section" class="content-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-coins me-2"></i>支出管理</h2>
+                    <small class="text-muted">记录与审批每一笔支出，监控项目成本。</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" id="expenses-create-btn">
+                        <i class="fas fa-plus me-2"></i>新增支出
+                    </button>
+                    <button class="btn btn-outline-secondary" id="expenses-refresh-btn">
+                        <i class="fas fa-rotate-right me-2"></i>刷新
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mb-4" id="expenses-filter-card">
+                <div class="card-body">
+                    <form class="row g-3 align-items-end" id="expenses-filter-form">
+                        <div class="col-12 col-xl-3 col-lg-4">
+                            <label class="form-label">关键词</label>
+                            <input type="text" class="form-control" id="expenses-filter-keyword" placeholder="描述 / 创建人">
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">状态</label>
+                            <select class="form-select" id="expenses-filter-status">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">类型</label>
+                            <select class="form-select" id="expenses-filter-type">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">分类ID</label>
+                            <input type="number" class="form-control" id="expenses-filter-category" min="1" placeholder="可选">
+                        </div>
+                        <div class="col-12 col-xl-3 col-lg-4">
+                            <label class="form-label">支出日期</label>
+                            <div class="input-group">
+                                <input type="date" class="form-control" id="expenses-filter-start">
+                                <span class="input-group-text">至</span>
+                                <input type="date" class="form-control" id="expenses-filter-end">
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-2 col-lg-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-2"></i>应用筛选
+                            </button>
+                        </div>
+                        <div class="col-12 col-xl-2 col-lg-3">
+                            <button type="button" class="btn btn-outline-secondary w-100" id="expenses-filter-reset">
+                                <i class="fas fa-eraser me-2"></i>清除筛选
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4" id="expenses-table-card">
+                <div class="card-body p-0">
+                    <div class="table-responsive" id="expenses-table-wrapper">
+                        <table class="table table-hover mb-0 responsive-table" id="expenses-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" data-sort="amount">金额 <i class="fas fa-sort ms-1"></i></th>
+                                    <th scope="col" data-sort="expense_type">类型</th>
+                                    <th scope="col" data-sort="category_id">分类</th>
+                                    <th scope="col" data-sort="order_id">关联订单</th>
+                                    <th scope="col" data-sort="payment_method">支付方式</th>
+                                    <th scope="col">描述</th>
+                                    <th scope="col" data-sort="status">状态</th>
+                                    <th scope="col" data-sort="expense_date">支出日期</th>
+                                    <th scope="col" class="text-end">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenses-table-body">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4 text-muted" id="expenses-table-empty">
+                                        暂无数据，稍后将展示支出列表。
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center" id="expenses-pagination-wrapper">
+                <div class="text-muted" id="expenses-pagination-info">共 0 条记录</div>
+                <nav aria-label="支出分页" id="expenses-pagination"></nav>
+            </div>
+        </div>
+
+        <div id="files-section" class="content-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-upload me-2"></i>文件管理</h2>
+                    <small class="text-muted">集中管理订单与客户相关的附件，支持上传、下载和删除。</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" id="files-upload-btn">
+                        <i class="fas fa-cloud-arrow-up me-2"></i>上传文件
+                    </button>
+                    <button class="btn btn-outline-secondary" id="files-refresh-btn">
+                        <i class="fas fa-rotate-right me-2"></i>刷新
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mb-4" id="files-filter-card">
+                <div class="card-body">
+                    <form class="row g-3 align-items-end" id="files-filter-form">
+                        <div class="col-12 col-xl-3 col-lg-4">
+                            <label class="form-label">文件名</label>
+                            <input type="text" class="form-control" id="files-filter-keyword" placeholder="支持模糊匹配">
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">关联类型</label>
+                            <select class="form-select" id="files-filter-entity-type">
+                                <option value="">全部</option>
+                                <option value="order">订单</option>
+                                <option value="customer">客户</option>
+                                <option value="expense">支出</option>
+                                <option value="system">系统</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">文件类型</label>
+                            <select class="form-select" id="files-filter-file-type">
+                                <option value="">全部</option>
+                                <option value="document">文档</option>
+                                <option value="image">图片</option>
+                                <option value="archive">压缩包</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">状态</label>
+                            <select class="form-select" id="files-filter-status">
+                                <option value="completed">已完成</option>
+                                <option value="uploading">上传中</option>
+                                <option value="failed">失败</option>
+                                <option value="deleted">已删除</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-xl-2 col-lg-3">
+                            <label class="form-label">关联ID</label>
+                            <input type="number" class="form-control" id="files-filter-entity-id" min="1" placeholder="可选">
+                        </div>
+                        <div class="col-12 col-xl-2 col-lg-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-2"></i>筛选
+                            </button>
+                        </div>
+                        <div class="col-12 col-xl-2 col-lg-3">
+                            <button type="button" class="btn btn-outline-secondary w-100" id="files-filter-reset">
+                                <i class="fas fa-eraser me-2"></i>清除筛选
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4" id="files-table-card">
+                <div class="card-body p-0">
+                    <div class="table-responsive" id="files-table-wrapper">
+                        <table class="table table-hover mb-0 responsive-table" id="files-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">文件名</th>
+                                    <th scope="col">类型</th>
+                                    <th scope="col">大小</th>
+                                    <th scope="col">上传者</th>
+                                    <th scope="col">关联对象</th>
+                                    <th scope="col">状态</th>
+                                    <th scope="col">上传时间</th>
+                                    <th scope="col" class="text-end">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="files-table-body">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted" id="files-table-empty">
+                                        暂无数据，稍后将展示文件列表。
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center" id="files-pagination-wrapper">
+                <div class="text-muted" id="files-pagination-info">共 0 条记录</div>
+                <nav aria-label="文件分页" id="files-pagination"></nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量解析模态框 -->
+    <div class="modal fade" id="batch-parse-modal" tabindex="-1" aria-labelledby="batch-parse-modal-label" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="batch-parse-modal-label">
+                        <i class="fas fa-file-import me-2"></i>批量解析订单
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- 左侧文本输入区域 -->
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="fas fa-edit me-2"></i>粘贴订单信息</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="batch-parse-text" class="form-label">订单文本</label>
+                                        <textarea
+                                            class="form-control"
+                                            id="batch-parse-text"
+                                            rows="15"
+                                            placeholder="请粘贴订单信息，支持多种格式：
+
+示例格式1：
+客户：张三
+联系方式：13800138000
+论文标题：基于深度学习的图像识别研究
+论文类型：毕业论文
+字数：8000
+报价：800
+截止时间：2024-12-31
+
+示例格式2：
+姓名：李四，电话：13900139000，题目：区块链技术应用研究，类型：学术论文，字数：12000，价格：1200，截止：2025-01-15
+
+请粘贴需要解析的订单信息...">
+                                        </textarea>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-primary" id="batch-parse-btn">
+                                            <i class="fas fa-magic me-2"></i>开始解析
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" id="batch-parse-clear-btn">
+                                            <i class="fas fa-eraser me-2"></i>清空
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧解析结果预览 -->
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0"><i class="fas fa-list me-2"></i>解析结果预览</h6>
+                                    <span class="badge bg-secondary" id="parsed-count">0 条订单</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="batch-parse-preview" style="max-height: 400px; overflow-y: auto;">
+                                        <div class="text-center text-muted py-4">
+                                            <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                            <p class="mb-0">请在左侧输入框中粘贴订单信息，然后点击"开始解析"按钮</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" id="batch-parse-submit-btn" disabled>
+                        <i class="fas fa-save me-2"></i>批量创建订单
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框占位符 -->
+    <div id="modal-container"></div>
+
+    <!-- 性能管理器 (优先加载) -->
+    <script src="/static/js/components/performance-manager.js"></script>
+
+    <!-- 核心库 (必须同步加载) -->
+    <script src="/static/libs/jquery/jquery-3.7.1.min.js"></script>
+    <script src="/static/libs/bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- 现代UI库 -->
+    <script src="/static/libs/lucide/lucide.min.js"></script>
+    <script src="/static/libs/tippy/popper.min.js"></script>
+    <script src="/static/libs/tippy/tippy-bundle.umd.min.js"></script>
+
+    <!-- 优化的动画系统 -->
+    <script src="/static/js/modern-animations-fixed.js"></script>
+    <!-- 轻量级图表组件 -->
+    <script src="/static/js/components/chart-optimized.js"></script>
+    <!-- 核心组件 -->
+    <script src="/static/js/components/theme-manager.js"></script>
+    <script src="/static/js/app.js"></script>
+    <!-- 现代化事件处理系统 -->
+    <script src="/static/js/modern-event-handler.js"></script>
+    <!-- 现代化图表系统 -->
+    <script src="/static/js/modern-chart-system.js"></script>
+
+    <!-- 页面模块 (按需加载) -->
+    <script defer src="/static/js/dashboard.js"></script>
+    <script defer src="/static/js/orders.js?v=1.3"></script>
+    <script defer src="/static/js/finance.js"></script>
+    <script defer src="/static/js/expenses.js"></script>
+    <script defer src="/static/js/files.js"></script>
+
+    <!-- 表格和组件 (延迟加载) -->
+    <script defer src="/static/js/components/table.js"></script>
+    <script defer src="/static/js/components/pagination.js"></script>
+    <script defer src="/static/js/components/modal.js"></script>
+    <script defer src="/static/js/components/form-validator.js"></script>
+
+    <!-- 性能优化初始化 -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // 初始化性能管理器
+        if (window.PerformanceManager) {
+          PerformanceManager.init();
+
+          // 显示加载界面
+          const loadingDiv = document.createElement('div');
+          loadingDiv.className = 'performance-loading';
+          loadingDiv.innerHTML = `
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">优化加载中...</span>
+            </div>
+            <div class="mt-2 text-muted">系统优化中，请稍候...</div>
+          `;
+          document.body.appendChild(loadingDiv);
+
+          // 按需加载功能
+          setTimeout(() => {
+            // 根据当前页面需要加载相应库
+            const currentSection = window.location.hash.slice(1) || 'dashboard';
+            let requiredLibraries = [];
+
+            // 基础UI组件始终加载
+            requiredLibraries = ['aos', 'tippy'];
+
+            // 根据页面添加额外的库
+            switch(currentSection) {
+              case 'dashboard':
+                requiredLibraries.push('apexcharts', 'countup');
+                break;
+              case 'orders':
+                requiredLibraries.push('sweetalert');
+                break;
+              default:
+                requiredLibraries.push('sweetalert');
+            }
+
+            // 加载所需库
+            PerformanceManager.loadFeatureLibraries(requiredLibraries)
+              .then(() => {
+                // 初始化AOS动画库
+                if (window.AOS) {
+                  AOS.init({
+                    duration: 800,
+                    once: true,
+                    offset: 100,
+                    easing: 'ease-out-cubic'
+                  });
+                  console.log('AOS动画库初始化完成');
+                }
+
+                // 初始化Tippy工具提示
+                if (window.tippy) {
+                  tippy('[title]', {
+                    content(reference) {
+                      return reference.getAttribute('title');
+                    },
+                    placement: 'bottom',
+                    arrow: true,
+                    delay: [500, 100],
+                    theme: 'modern',
+                    animation: 'fade'
+                  });
+                  console.log('Tippy工具提示初始化完成');
+                }
+
+                // 初始化UI组件
+                if (window.OptimizedAnimations) {
+                  OptimizedAnimations.init();
+                }
+
+                // 创建简化版ModernUI
+                if (!window.ModernUI) {
+                  window.ModernUI = {
+                    notification: {
+                      show: function(options) {
+                        if (window.ModernNotificationSystem) {
+                          return window.ModernNotificationSystem.show(options);
+                        } else {
+                          // 降级方案
+                          alert(options.title + '\n' + options.message);
+                        }
+                      }
+                    },
+                    toastSuccess: function(message, duration = 3000) {
+                      if (window.ModernNotificationSystem) {
+                        window.ModernNotificationSystem.show({
+                          title: '成功',
+                          message: message,
+                          type: 'success',
+                          duration: duration
+                        });
+                      }
+                    },
+                    toastError: function(message, duration = 3000) {
+                      if (window.ModernNotificationSystem) {
+                        window.ModernNotificationSystem.show({
+                          title: '错误',
+                          message: message,
+                          type: 'error',
+                          duration: duration
+                        });
+                      }
+                    }
+                  };
+                }
+
+                // 添加动画样式
+                if (!document.getElementById('toast-animations')) {
+                  const style = document.createElement('style');
+                  style.id = 'toast-animations';
+                  style.textContent = `
+                    @keyframes slideInRight {
+                      from { transform: translateX(100%); opacity: 0; }
+                      to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                      from { transform: translateX(0); opacity: 1; }
+                      to { transform: translateX(100%); opacity: 0; }
+                    }
+                  `;
+                  document.head.appendChild(style);
+                }
+
+                // 显示页面
+                document.body.style.opacity = '1';
+                document.body.classList.add('page-loaded');
+                loadingDiv.remove();
+
+                // 现代化事件处理器将自动处理所有事件
+                // 无需重复添加事件监听器
+
+                console.log('页面优化加载完成');
+              })
+              .catch(error => {
+                console.error('库加载失败:', error);
+                document.body.style.opacity = '1';
+                document.body.classList.add('page-loaded');
+                loadingDiv.remove();
+              });
+          }, 100);
+        } else {
+          // 降级方案
+          document.body.style.opacity = '1';
+          document.body.classList.add('page-loaded');
+        }
+      });
+    </script>
+</body>
+</html>

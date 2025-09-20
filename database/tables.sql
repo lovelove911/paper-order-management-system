@@ -1,0 +1,190 @@
+-- 论文订单管理系统 - 表结构定义
+-- @description: 创建所有数据表结构
+
+-- 客户信息表
+CREATE TABLE IF NOT EXISTS `customers` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '客户ID',
+  `name` varchar(100) NOT NULL COMMENT '客户姓名',
+  `contact_person` varchar(100) DEFAULT NULL COMMENT '联系人',
+  `phone` varchar(20) DEFAULT NULL COMMENT '电话号码',
+  `email` varchar(100) DEFAULT NULL COMMENT '邮箱地址',
+  `qq` varchar(20) DEFAULT NULL COMMENT 'QQ号码',
+  `wechat` varchar(50) DEFAULT NULL COMMENT '微信号',
+  `address` text DEFAULT NULL COMMENT '联系地址',
+  `level` enum('bronze','silver','gold','platinum','diamond') DEFAULT 'bronze' COMMENT '客户等级',
+  `order_count` int DEFAULT 0 COMMENT '订单总数',
+  `total_amount` decimal(10,2) DEFAULT 0.00 COMMENT '消费总金额',
+  `notes` text DEFAULT NULL COMMENT '客户备注',
+  `status` enum('active','inactive','blacklist') DEFAULT 'active' COMMENT '客户状态',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_customers_email` (`email`),
+  UNIQUE KEY `idx_customers_phone` (`phone`),
+  KEY `idx_customers_level` (`level`),
+  KEY `idx_customers_status` (`status`),
+  KEY `idx_customers_created` (`created_at`),
+  KEY `idx_customers_deleted` (`deleted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客户信息表';
+
+-- 订单信息表
+CREATE TABLE IF NOT EXISTS `orders` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '订单ID',
+  `order_number` varchar(32) NOT NULL COMMENT '订单编号',
+  `customer_id` bigint NOT NULL COMMENT '客户ID',
+  `title` varchar(200) NOT NULL COMMENT '论文标题',
+  `subject` varchar(100) DEFAULT NULL COMMENT '学科专业',
+  `paper_type` enum('undergraduate','master','doctor','journal','conference','other') DEFAULT 'undergraduate' COMMENT '论文类型',
+  `word_count` int DEFAULT NULL COMMENT '字数要求',
+  `requirements` text DEFAULT NULL COMMENT '具体要求',
+  `reference_files` json DEFAULT NULL COMMENT '参考文件列表',
+  `original_price` decimal(10,2) NOT NULL COMMENT '原价',
+  `discount_amount` decimal(10,2) DEFAULT 0.00 COMMENT '优惠金额',
+  `final_price` decimal(10,2) NOT NULL COMMENT '最终价格',
+  `paid_amount` decimal(10,2) DEFAULT 0.00 COMMENT '已付金额',
+  `status` enum('pending','processing','completed','cancelled') DEFAULT 'pending' COMMENT '订单状态',
+  `priority` enum('low','normal','high','urgent') DEFAULT 'normal' COMMENT '优先级',
+  `deadline` timestamp NULL DEFAULT NULL COMMENT '截止时间',
+  `start_time` timestamp NULL DEFAULT NULL COMMENT '开始时间',
+  `completion_time` timestamp NULL DEFAULT NULL COMMENT '完成时间',
+  `notes` text DEFAULT NULL COMMENT '订单备注',
+  `created_by` varchar(50) DEFAULT 'system' COMMENT '创建人',
+  `assigned_writer` varchar(100) DEFAULT NULL COMMENT '分配写手',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_orders_number` (`order_number`),
+  KEY `idx_orders_customer` (`customer_id`),
+  KEY `idx_orders_status` (`status`),
+  KEY `idx_orders_priority` (`priority`),
+  KEY `idx_orders_deadline` (`deadline`),
+  KEY `idx_orders_created` (`created_at`),
+  KEY `idx_orders_deleted` (`deleted_at`),
+  CONSTRAINT `fk_orders_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单信息表';
+
+-- 收款记录表
+CREATE TABLE IF NOT EXISTS `payments` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '收款ID',
+  `order_id` bigint NOT NULL COMMENT '订单ID',
+  `amount` decimal(10,2) NOT NULL COMMENT '收款金额',
+  `payment_method` enum('cash','alipay','wechat','bank_transfer','other') NOT NULL COMMENT '付款方式',
+  `payment_type` enum('deposit','installment','balance','full','refund') DEFAULT 'deposit' COMMENT '付款类型',
+  `transaction_id` varchar(100) DEFAULT NULL COMMENT '交易流水号',
+  `paid_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '付款时间',
+  `status` enum('pending','confirmed','cancelled') DEFAULT 'pending' COMMENT '收款状态',
+  `confirmed_by` varchar(50) DEFAULT NULL COMMENT '确认人',
+  `confirmed_at` timestamp NULL DEFAULT NULL COMMENT '确认时间',
+  `notes` text DEFAULT NULL COMMENT '收款备注',
+  `created_by` varchar(50) DEFAULT 'system' COMMENT '创建人',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_payments_order` (`order_id`),
+  KEY `idx_payments_method` (`payment_method`),
+  KEY `idx_payments_status` (`status`),
+  KEY `idx_payments_paid_at` (`paid_at`),
+  KEY `idx_payments_created` (`created_at`),
+  KEY `idx_payments_deleted` (`deleted_at`),
+  CONSTRAINT `fk_payments_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收款记录表';
+
+-- 财务分类表
+CREATE TABLE IF NOT EXISTS `finance_categories` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '分类ID',
+  `name` varchar(50) NOT NULL COMMENT '分类名称',
+  `type` enum('income','expense') NOT NULL COMMENT '分类类型',
+  `parent_id` bigint DEFAULT NULL COMMENT '父分类ID',
+  `description` text DEFAULT NULL COMMENT '分类描述',
+  `sort_order` int DEFAULT 0 COMMENT '排序顺序',
+  `status` enum('active','inactive') DEFAULT 'active' COMMENT '状态',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_categories_type` (`type`),
+  KEY `idx_categories_parent` (`parent_id`),
+  KEY `idx_categories_status` (`status`),
+  KEY `idx_categories_deleted` (`deleted_at`),
+  CONSTRAINT `fk_categories_parent` FOREIGN KEY (`parent_id`) REFERENCES `finance_categories` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务分类表';
+
+-- 支出记录表
+CREATE TABLE IF NOT EXISTS `expenses` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '支出ID',
+  `order_id` bigint DEFAULT NULL COMMENT '关联订单ID',
+  `category_id` bigint NOT NULL COMMENT '支出分类ID',
+  `amount` decimal(10,2) NOT NULL COMMENT '支出金额',
+  `expense_type` enum('material_cost','service_fee','platform_fee','refund','other') NOT NULL COMMENT '支出类型',
+  `description` text NOT NULL COMMENT '支出描述',
+  `expense_date` date NOT NULL COMMENT '支出日期',
+  `payment_method` enum('cash','alipay','wechat','bank_transfer','other') NOT NULL COMMENT '支付方式',
+  `receipt_number` varchar(100) DEFAULT NULL COMMENT '凭证号码',
+  `status` enum('pending','approved','rejected') DEFAULT 'pending' COMMENT '审批状态',
+  `approved_by` varchar(50) DEFAULT NULL COMMENT '审批人',
+  `approved_at` timestamp NULL DEFAULT NULL COMMENT '审批时间',
+  `notes` text DEFAULT NULL COMMENT '支出备注',
+  `created_by` varchar(50) DEFAULT 'system' COMMENT '创建人',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_expenses_order` (`order_id`),
+  KEY `idx_expenses_category` (`category_id`),
+  KEY `idx_expenses_type` (`expense_type`),
+  KEY `idx_expenses_date` (`expense_date`),
+  KEY `idx_expenses_status` (`status`),
+  KEY `idx_expenses_created` (`created_at`),
+  KEY `idx_expenses_deleted` (`deleted_at`),
+  CONSTRAINT `fk_expenses_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_expenses_category` FOREIGN KEY (`category_id`) REFERENCES `finance_categories` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='支出记录表';
+
+-- 订单操作日志表
+CREATE TABLE IF NOT EXISTS `order_logs` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '日志ID',
+  `order_id` bigint NOT NULL COMMENT '订单ID',
+  `action` enum('created','updated','status_changed','assigned','completed','cancelled','deleted') NOT NULL COMMENT '操作类型',
+  `old_values` json DEFAULT NULL COMMENT '变更前数据',
+  `new_values` json DEFAULT NULL COMMENT '变更后数据',
+  `operator` varchar(50) NOT NULL COMMENT '操作人',
+  `operator_ip` varchar(45) DEFAULT NULL COMMENT '操作IP',
+  `notes` text DEFAULT NULL COMMENT '操作备注',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_logs_order` (`order_id`),
+  KEY `idx_logs_action` (`action`),
+  KEY `idx_logs_operator` (`operator`),
+  KEY `idx_logs_created` (`created_at`),
+  CONSTRAINT `fk_logs_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单操作日志表';
+
+-- 文件管理表
+CREATE TABLE IF NOT EXISTS `files` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '文件ID',
+  `entity_type` enum('order','customer','payment','expense','system') NOT NULL COMMENT '关联实体类型',
+  `entity_id` bigint DEFAULT NULL COMMENT '关联实体ID',
+  `filename` varchar(255) NOT NULL COMMENT '文件名',
+  `original_name` varchar(255) NOT NULL COMMENT '原始文件名',
+  `file_path` varchar(500) NOT NULL COMMENT '文件路径',
+  `file_size` bigint NOT NULL COMMENT '文件大小(字节)',
+  `mime_type` varchar(100) NOT NULL COMMENT 'MIME类型',
+  `file_type` enum('document','image','archive','other') DEFAULT 'document' COMMENT '文件类型',
+  `category` varchar(50) DEFAULT NULL COMMENT '文件分类',
+  `description` text DEFAULT NULL COMMENT '文件描述',
+  `status` enum('uploading','completed','failed','deleted') DEFAULT 'completed' COMMENT '文件状态',
+  `uploaded_by` varchar(50) DEFAULT 'system' COMMENT '上传人',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_files_entity` (`entity_type`,`entity_id`),
+  KEY `idx_files_type` (`file_type`),
+  KEY `idx_files_status` (`status`),
+  KEY `idx_files_uploaded` (`uploaded_by`),
+  KEY `idx_files_created` (`created_at`),
+  KEY `idx_files_deleted` (`deleted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文件管理表';
